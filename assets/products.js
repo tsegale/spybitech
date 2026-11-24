@@ -10,6 +10,9 @@
    - fit   : "contain" for cut-out product shots, "cover" for photos
    - zoom  : optional scale for cut-outs with a lot of white space
    - kit   : optional second image, shown layered for bundles
+   - price, promo, promoEnds, stock, poster : promotion pricing. The price,
+     sale badge and advert only show until promoEnds, after which the
+     product falls back to "request a quote" like the rest.
    Run tools/fetch-product-images.js once to save every photo locally.
    ============================================================ */
 
@@ -21,7 +24,16 @@ window.SPY_CATEGORIES = {
   networking: { label: 'Switches & Routers',  short: 'Networking',  icon: 'ic-switch' },
   wifi:       { label: 'Wi-Fi & Mesh',        short: 'Wi-Fi',       icon: 'ic-wifi' },
   cabling:    { label: 'Cabling & Racks',     short: 'Cabling',     icon: 'ic-cable' },
-  power:      { label: 'Solar & Power',       short: 'Power',       icon: 'ic-bolt' }
+  power:      { label: 'Solar & Power',       short: 'Power',       icon: 'ic-bolt' },
+  computers:  { label: 'Computers & Displays', short: 'Computers',  icon: 'ic-monitor' },
+  software:   { label: 'Software & Licences', short: 'Software',    icon: 'ic-disc' }
+};
+
+/* Current promotion. Prices below are valid until this moment (Windhoek time). */
+window.SPY_PROMO = {
+  key: 'black-november',
+  name: 'Black November',
+  ends: '2026-11-30T23:59:59+02:00'
 };
 
 (function () {
@@ -31,6 +43,53 @@ window.SPY_CATEGORIES = {
   var PX  = function (id) { return 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=800'; };
 
   window.SPY_PRODUCTS = [
+    /* ---------------- BLACK NOVEMBER DEALS ---------------- */
+    {
+      id: 'bn-ideahub-s2', cat: 'computers', brand: 'Huawei', badge: 'Black November',
+      name: 'IdeaHub S2 65" Interactive Display',
+      sku: 'IdeaHub S2 65"',
+      tags: ['promo', 'displays', 'meeting', 'featured'],
+      img: 'assets/products/huawei-ideahub-s2.webp', fit: 'contain',
+      price: 'N$49,990.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
+      poster: 'assets/promos/bn-huawei-ideahub.webp',
+      blurb: 'Create a smart office with a big screen. A 65 inch touchscreen for meetings, video calls, wireless screen sharing and whiteboarding, with a camera mounted on top.',
+      specs: ['65 inch 4K touchscreen', 'Mounted camera for video calls', 'Wireless projection and whiteboard', 'Stand not included']
+    },
+    {
+      id: 'bn-ideapad-slim3', cat: 'computers', brand: 'Lenovo', badge: 'Black November',
+      name: 'IdeaPad Slim 3 15.6" Laptop',
+      sku: 'Ryzen 5 5625U, 8GB, 512GB SSD',
+      tags: ['promo', 'laptops', 'computers'],
+      img: 'assets/products/lenovo-slim3-blue.webp', fit: 'contain', zoom: 1.05,
+      gallery: ['assets/products/lenovo-slim3-blue.webp', 'assets/products/lenovo-slim3-front.webp'],
+      price: 'N$11,899.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
+      poster: 'assets/promos/bn-lenovo-ideapad.webp',
+      blurb: 'A slim 15.6 inch business laptop with a Full HD screen, Ryzen 5 processor and fast SSD storage, ready with Windows 11 Pro.',
+      specs: ['15.6 inch Full HD display', 'AMD Ryzen 5 5625U processor', '8GB RAM, 512GB SSD', 'Windows 11 Pro', 'USB ports']
+    },
+    {
+      id: 'bn-rt-ax82u', cat: 'wifi', brand: 'ASUS', badge: 'Black November',
+      name: 'RT-AX82U AX5400 Wi-Fi 6 Gaming Router',
+      sku: 'RT-AX82U',
+      tags: ['promo', 'routers', 'wifi6', 'gaming'],
+      img: 'assets/products/asus-rt-ax82u.webp', fit: 'contain',
+      price: 'N$2,999.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
+      poster: 'assets/promos/bn-asus-router.webp',
+      blurb: 'A dual band Wi-Fi 6 gaming router with gigabit ports, built for fast, stable connections at home or in a small office.',
+      specs: ['AX5400 dual band Wi-Fi 6', 'Gigabit wired ports', 'Gaming router with RGB lighting', 'Wireless router for home and office']
+    },
+    {
+      id: 'bn-winserver-2025', cat: 'software', brand: 'Microsoft', badge: 'Black November',
+      name: 'Windows Server 2025 Standard',
+      sku: '16 Core, 64-bit, DSP DVD',
+      tags: ['promo', 'software', 'servers'],
+      img: 'assets/products/win-server-2025.webp', fit: 'contain', zoom: 0.92,
+      price: 'N$18,999.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
+      poster: 'assets/promos/bn-windows-server.webp',
+      blurb: 'Power your business and secure your infrastructure. A 16 core Windows Server 2025 Standard licence on DVD, installed and configured by our engineers if you need it.',
+      specs: ['16 core licence', '64-bit', 'DSP DVD media', 'Installation and setup on request']
+    },
+
     /* ---------------- CCTV CAMERAS ---------------- */
     {
       id: 'hik-1047g3', cat: 'cctv', brand: 'Hikvision', badge: 'Best seller',

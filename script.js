@@ -10,7 +10,8 @@
   var SALES_EMAIL = 'sales@spybitech.com.na';
   var EMAILJS_SERVICE = 'service_dlw3fhb';
   var EMAILJS_TEMPLATE = 'template_kgtxcv5';
-  var PROMO_ENDS = new Date('2026-10-31T23:59:59+02:00');
+  var PROMO = window.SPY_PROMO || { ends: '2026-11-30T23:59:59+02:00' };
+  var PROMO_ENDS = new Date(PROMO.ends);
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PRODUCTS = window.SPY_PRODUCTS || [];
@@ -96,31 +97,34 @@
   /* ============================================================
      PROMOTION (refer and win): countdown and auto expiry
      ============================================================ */
+  function endsOf(el) {
+    var v = el.getAttribute('data-expires') || el.getAttribute('data-countdown');
+    if (!v) { var up = el.closest('[data-expires]'); v = up && up.getAttribute('data-expires'); }
+    return v ? new Date(v) : PROMO_ENDS;
+  }
   function initPromo() {
     var now = new Date();
-    if (now > PROMO_ENDS) {
-      $$('[data-expires]').forEach(function (el) { el.remove(); });
-      return;
-    }
+    $$('[data-expires]').forEach(function (el) { if (now > endsOf(el)) el.remove(); });
+    $$('[data-after-expiry]').forEach(function (el) { if (now > new Date(el.getAttribute('data-after-expiry'))) el.hidden = false; });
     var strip = $('.promo-strip');
-    if (strip && store('spy_promo_closed') === true) strip.classList.add('is-hidden');
+    var closedKey = 'spy_promo_closed_' + (strip ? strip.getAttribute('data-key') || '' : '');
+    if (strip && store(closedKey) === true) strip.classList.add('is-hidden');
     var close = $('.ps-close');
-    if (close) close.addEventListener('click', function () { strip.classList.add('is-hidden'); store('spy_promo_closed', true); });
+    if (close) close.addEventListener('click', function () { strip.classList.add('is-hidden'); store(closedKey, true); });
 
     var timers = $$('[data-countdown]');
     if (!timers.length) return;
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function tick() {
-      var ms = PROMO_ENDS - new Date();
-      if (ms <= 0) { $$('[data-expires]').forEach(function (el) { el.remove(); }); clearInterval(t); return; }
-      var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
       timers.forEach(function (el) {
-        var parts = { d: d, h: pad(h), m: pad(m), s: pad(s) };
+        var ms = endsOf(el) - new Date();
+        if (ms <= 0) { var gone = el.closest('[data-expires]'); if (gone) gone.remove(); return; }
+        var parts = { d: Math.floor(ms / 864e5), h: pad(Math.floor(ms / 36e5) % 24), m: pad(Math.floor(ms / 6e4) % 60), s: pad(Math.floor(ms / 1e3) % 60) };
         $$('[data-u]', el).forEach(function (u) { u.textContent = parts[u.getAttribute('data-u')]; });
       });
     }
     tick();
-    var t = setInterval(tick, 1000);
+    setInterval(tick, 1000);
   }
 
   /* ============================================================
@@ -254,7 +258,7 @@
       if (b) {
         e.preventDefault();
         var p = byId(b.getAttribute('data-add'));
-        if (p) addToQuote({ id: p.id, name: p.brand + ' ' + p.name, sku: p.sku, img: p.img });
+        if (p) addToQuote({ id: p.id, name: p.brand + ' ' + p.name, sku: onPromo(p) ? p.sku + ', ' + p.price + ' excl. VAT' : p.sku, img: p.img });
         return;
       }
       var c = e.target.closest('[data-add-custom]');
@@ -334,6 +338,17 @@
   /* ============================================================
      PRODUCT CARDS
      ============================================================ */
+  function onPromo(p) { return !!(p && p.price && (!p.promoEnds || new Date() <= new Date(p.promoEnds))); }
+  function priceHtml(p, cls) {
+    if (!onPromo(p)) return '';
+    return '<div class="' + (cls || 'p-price') + '"><span class="amt">' + esc(p.price) + '</span><span class="vat">excl. VAT</span>' +
+      (p.stock ? '<span class="stock">' + icon('ic-check') + esc(p.stock) + '</span>' : '') + '</div>';
+  }
+  function askText(p) {
+    return onPromo(p)
+      ? 'Hello Spybitech, I would like to order the ' + p.brand + ' ' + p.name + ' at the ' + (PROMO.name || 'promotion') + ' price of ' + p.price + ' excl. VAT.'
+      : 'Hello Spybitech, I would like a price for the ' + p.brand + ' ' + p.name + ' (' + p.sku + ').';
+  }
   function imgTag(src, fit, cls, alt, zoom) {
     var z = zoom ? ' style="--z:' + zoom + '"' : '';
     return '<img class="' + (cls || '') + ' fit-' + (fit || 'contain') + '"' + z + ' src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
@@ -341,16 +356,18 @@
 
   function card(p, n) {
     var cat = CATS[p.cat] || {};
-    var badge = p.badge ? '<span class="p-badge' + (/package|power/i.test(p.badge) ? ' red' : '') + '">' + esc(p.badge) + '</span>' : '';
+    var sale = onPromo(p);
+    var label = p.promo && !sale ? '' : p.badge;
+    var badge = label ? '<span class="p-badge' + (sale ? ' sale' : /package|power/i.test(label) ? ' red' : '') + '">' + (sale ? icon('ic-tag') : '') + esc(label) + '</span>' : '';
     var kit = p.kit ? imgTag(p.kit, 'contain', 'kit-img', '') : '';
-    return '<article class="p-card enter" style="--n:' + (n || 0) + '" data-id="' + p.id + '" data-icon="' + (cat.icon || 'ic-server') + '">' +
+    return '<article class="p-card enter' + (sale ? ' is-sale' : '') + '" style="--n:' + (n || 0) + '" data-id="' + p.id + '" data-icon="' + (cat.icon || 'ic-server') + '">' +
       badge +
       '<button class="p-quick" data-view="' + p.id + '">Quick view</button>' +
       '<button class="p-media" data-view="' + p.id + '" aria-label="View ' + esc(p.brand + ' ' + p.name) + '">' + imgTag(p.img, p.fit, 'p-img', p.brand + ' ' + p.name, p.zoom) + kit + '</button>' +
       '<div class="p-body"><span class="p-brand">' + esc(p.brand) + ' &middot; ' + esc(cat.short || '') + '</span>' +
-      '<h3 class="p-name">' + esc(p.name) + '</h3><span class="p-sku">' + esc(p.sku) + '</span></div>' +
+      '<h3 class="p-name">' + esc(p.name) + '</h3><span class="p-sku">' + esc(p.sku) + '</span>' + priceHtml(p) + '</div>' +
       '<div class="p-foot"><button class="btn p-add" data-add="' + p.id + '">' + icon('ic-plus') + '<span class="lbl">Add to quote</span></button>' +
-      '<a class="p-wa" href="' + waLink('Hello Spybitech, I would like a price for the ' + p.brand + ' ' + p.name + ' (' + p.sku + ').') + '" target="_blank" rel="noopener" aria-label="Ask about this product on WhatsApp">' + icon('ic-whatsapp') + '</a></div>' +
+      '<a class="p-wa" href="' + waLink(askText(p)) + '" target="_blank" rel="noopener" aria-label="Ask about this product on WhatsApp">' + icon('ic-whatsapp') + '</a></div>' +
       '</article>';
   }
 
@@ -399,11 +416,14 @@
       '<span class="p-brand">' + esc(p.brand) + ' &middot; ' + esc(cat.label || '') + '</span>' +
       '<h3 id="pModalTitle">' + esc(p.name) + '</h3>' +
       '<span class="p-sku">Model: ' + esc(p.sku) + '</span>' +
+      priceHtml(p, 'p-price m-price') +
       '<p class="m-blurb">' + esc(p.blurb) + '</p>' +
       '<ul class="m-specs">' + (p.specs || []).map(function (s) { return '<li>' + icon('ic-check') + '<span>' + esc(s) + '</span></li>'; }).join('') + '</ul>' +
       '<div class="m-actions"><button class="btn btn-primary p-add" data-add="' + p.id + '">' + icon('ic-plus') + '<span class="lbl">Add to quote</span></button>' +
-      '<a class="btn btn-outline" href="' + waLink('Hello Spybitech, I would like a price for the ' + p.brand + ' ' + p.name + ' (' + p.sku + ').') + '" target="_blank" rel="noopener">' + icon('ic-whatsapp') + ' Ask on WhatsApp</a></div>' +
-      '<p class="m-note">Pricing depends on quantity and installation. Supply only or supplied and installed by our technicians.</p>';
+      '<a class="btn btn-outline" href="' + waLink(askText(p)) + '" target="_blank" rel="noopener">' + icon('ic-whatsapp') + (onPromo(p) ? ' Order on WhatsApp' : ' Ask on WhatsApp') + '</a></div>' +
+      (onPromo(p)
+        ? '<p class="m-note">' + esc(PROMO.name || 'Promotion') + ' price, valid until ' + new Date(p.promoEnds).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' or while stock lasts.' + (p.poster ? ' <a class="text-link" href="promotions#' + p.id + '">See the deal</a>' : '') + '</p>'
+        : '<p class="m-note">Pricing depends on quantity and installation. Supply only or supplied and installed by our technicians.</p>');
     $('.modal-media img', m).classList.add('loaded');
     wireImages(m);
     renderQuote();
@@ -521,7 +541,9 @@
   function initHero() {
     var hero = $('.hx'); if (!hero) return;
     var slides = $$('.hx-slide', hero), tabs = $$('.hx-tab', hero);
-    var i = 0, timer = null, DUR = 7000;
+    if (!slides.length) return;
+    var i = Math.max(0, slides.indexOf($('.hx-slide.is-active', hero))), timer = null, DUR = 7000;
+    if (!$('.hx-slide.is-active', hero)) { slides[0].classList.add('is-active'); slides[0].setAttribute('aria-hidden', 'false'); tabs[0].classList.add('is-active'); tabs[0].setAttribute('aria-selected', 'true'); }
     hero.style.setProperty('--dur', DUR + 'ms');
 
     function go(n) {
@@ -761,6 +783,69 @@
     });
   }
 
+
+  /* ============================================================
+     PROMOTIONS PAGE: poster stack, product galleries, lightbox
+     ============================================================ */
+  function initPromotions() {
+    var stack = $('[data-poster-stack]');
+    if (stack) {
+      var cards = $$('.pst', stack), k = 0, t = null;
+      function order() { cards.forEach(function (c, n) { c.style.setProperty('--o', (n - k + cards.length) % cards.length); }); }
+      function next() { k = (k + 1) % cards.length; order(); }
+      order();
+      function play() { clearInterval(t); if (!reduceMotion) t = setInterval(next, 3200); }
+      stack.addEventListener('mouseenter', function () { clearInterval(t); stack.classList.add('is-fanned'); });
+      stack.addEventListener('mouseleave', function () { stack.classList.remove('is-fanned'); play(); });
+      cards.forEach(function (c, n) { c.addEventListener('click', function () { openLightbox(n); }); });
+      play();
+    }
+    $$('[data-gallery]').forEach(function (g) {
+      var main = $('.dl-main img', g);
+      $$('[data-src]', g).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.hasAttribute('data-poster')) { openLightbox(parseInt(b.getAttribute('data-poster'), 10)); return; }
+          $$('[data-src]', g).forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          main.classList.remove('loaded'); main.src = b.getAttribute('data-src');
+          main.onload = function () { main.classList.add('loaded'); };
+        });
+      });
+    });
+    $$('[data-lightbox]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); openLightbox(parseInt(a.getAttribute('data-lightbox'), 10)); });
+    });
+  }
+  var LB_IMGS = null, lbAt = 0;
+  function openLightbox(n) {
+    LB_IMGS = LB_IMGS || $$('[data-poster-src]').map(function (x) { return { src: x.getAttribute('data-poster-src'), alt: x.getAttribute('data-poster-alt') || '' }; });
+    if (!LB_IMGS.length) return;
+    var lb = $('#posterLb');
+    if (!lb) {
+      document.body.insertAdjacentHTML('beforeend', '<div class="lb" id="posterLb" role="dialog" aria-modal="true" aria-label="Promotion advert"><button class="lb-close" aria-label="Close">' + icon('ic-close') + '</button><button class="lb-nav prev" aria-label="Previous advert">' + icon('ic-chevron') + '</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-nav next" aria-label="Next advert">' + icon('ic-chevron') + '</button></div>');
+      lb = $('#posterLb');
+      lb.addEventListener('click', function (e) {
+        if (e.target === lb || e.target.closest('.lb-close')) closeLightbox();
+        else if (e.target.closest('.lb-nav.prev')) showLb(lbAt - 1);
+        else if (e.target.closest('.lb-nav.next')) showLb(lbAt + 1);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!lb.classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') showLb(lbAt + 1);
+        if (e.key === 'ArrowLeft') showLb(lbAt - 1);
+      });
+    }
+    showLb(n);
+    lb.classList.add('is-open'); document.body.style.overflow = 'hidden';
+    setTimeout(function () { $('.lb-close', lb).focus(); }, 30);
+  }
+  function showLb(n) {
+    var lb = $('#posterLb'); lbAt = (n + LB_IMGS.length) % LB_IMGS.length;
+    var img = $('img', lb); img.src = LB_IMGS[lbAt].src; img.alt = LB_IMGS[lbAt].alt;
+    $('figcaption', lb).textContent = (lbAt + 1) + ' / ' + LB_IMGS.length + '  ' + LB_IMGS[lbAt].alt;
+  }
+  function closeLightbox() { var lb = $('#posterLb'); if (lb) lb.classList.remove('is-open'); document.body.style.overflow = ''; }
+
   /* ============================================================ */
   document.addEventListener('DOMContentLoaded', function () {
     injectShell();
@@ -772,6 +857,7 @@
     initDomains();
     initInquiry();
     initShowcase();
+    initPromotions();
     initWhatWeDo();
     initWorkFilter();
     initPayToggle();
