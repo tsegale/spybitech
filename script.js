@@ -79,7 +79,6 @@
         it.classList.toggle('is-open', on);
         var trig = $('.mn-link', it); if (trig) trig.setAttribute('aria-expanded', on ? 'true' : 'false');
       });
-      if (header) header.classList.toggle('mega-on', !!item && !$('.mn-drop', item));
       if (item) closeSearch();
     }
     function closeMenus() { clearTimeout(openT); setOpen(null); }
@@ -108,20 +107,6 @@
       });
       it.addEventListener('focusout', function (e) { if (!it.contains(e.relatedTarget)) it.classList.remove('is-open'); });
       $$('.mega a, .mn-drop a', it).forEach(function (a) { a.addEventListener('click', function () { closeMenus(); }); });
-    });
-
-    /* services panel: photo follows the hovered service */
-    $$('#mega-services').forEach(function (m) {
-      var img = $('.mg-photo img', m), cur = img && img.getAttribute('src');
-      $$('.mg-svc', m).forEach(function (svc) {
-        var pre = new Image(); pre.src = svc.getAttribute('data-img');
-        svc.addEventListener('mouseenter', function () {
-          var src = svc.getAttribute('data-img');
-          if (!img || src === cur) return;
-          cur = src; img.classList.add('is-swapping');
-          setTimeout(function () { img.src = src; img.onload = function () { img.classList.remove('is-swapping'); }; }, 160);
-        });
-      });
     });
 
     /* live product counts per category */
@@ -190,10 +175,6 @@
         ticking = false;
         var y = window.scrollY;
         header.classList.toggle('is-scrolled', y > 10);
-        var max = document.documentElement.scrollHeight - window.innerHeight;
-        header.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
-        if (y > 120) header.classList.add('is-compact');
-        else if (y < 60) header.classList.remove('is-compact');
       };
       window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
       onScroll();
@@ -203,77 +184,9 @@
         document.documentElement.style.setProperty('--hdr', Math.round(b) + 'px');
       };
       setHdr();
-      if (row) row.addEventListener('transitionend', function (e) { if (e.target === row) setHdr(); });
       if ('ResizeObserver' in window && row) new ResizeObserver(setHdr).observe(row);
       window.addEventListener('resize', setHdr);
     }
-  }
-
-  /* ============================================================
-     HEADER CHARACTER: gliding menu marker, ticker, staggered items
-     ============================================================ */
-  function initHeaderFx() {
-    var main = $('.hd-row'), glider = $('.mn-glider'), items = $$('.mn-item');
-    if (main && glider && items.length) {
-      var current = $('.mn-item.is-current'), hovered = null;
-      var place = function (it) {
-        var target = it || current;
-        items.forEach(function (x) { x.classList.toggle('is-lit', x === target); });
-        if (!target || window.innerWidth <= 1180) { glider.classList.remove('is-on'); return; }
-        var r = $('.mn-link', target).getBoundingClientRect(), m = main.getBoundingClientRect();
-        glider.style.width = r.width + 'px';
-        glider.style.top = (r.top - m.top) + 'px';
-        glider.style.transform = 'translateX(' + (r.left - m.left) + 'px)';
-        glider.classList.add('is-on');
-      };
-      items.forEach(function (it) {
-        it.addEventListener('mouseenter', function () { hovered = it; place(it); });
-        $('.mn-link', it).addEventListener('focus', function () { hovered = it; place(it); });
-      });
-      var list = $('.mn-list');
-      list.addEventListener('mouseleave', function () {
-        setTimeout(function () { if (!$('.mn-item.is-open')) { hovered = null; place(null); } }, 220);
-      });
-      document.addEventListener('click', function (e) { if (!e.target.closest('.mn-item')) { hovered = null; setTimeout(function () { place(null); }, 10); } });
-      /* follow the menu when a mega panel closes, the header shrinks or the window resizes */
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hovered = null; place(null); } });
-      list.addEventListener('focusout', function (e) { if (!list.contains(e.relatedTarget)) { hovered = null; place(null); } });
-      $('.hd-main').addEventListener('transitionend', function () { place(hovered); });
-      window.addEventListener('resize', function () { place(hovered); });
-      glider.style.transition = 'none'; place(null); void glider.offsetWidth; glider.style.transition = '';
-    }
-
-    /* announcement ticker */
-    var tick = $('[data-ticker]');
-    if (tick) {
-      var msgs = $$('.ps-msg', tick), k = 0, timer = null;
-      var mark = function () {
-        msgs.forEach(function (m, n) {
-          var on = n === k;
-          m.setAttribute('aria-hidden', on ? 'false' : 'true');
-          $$('a', m).forEach(function (a) { a.tabIndex = on ? 0 : -1; });
-        });
-      };
-      var next = function () {
-        var cur = msgs[k];
-        cur.classList.add('is-leaving'); cur.classList.remove('is-active');
-        setTimeout(function () { cur.classList.remove('is-leaving'); }, 600);
-        k = (k + 1) % msgs.length; msgs[k].classList.add('is-active'); mark();
-      };
-      var play = function () { clearInterval(timer); if (!reduceMotion && msgs.length > 1) timer = setInterval(next, 4800); };
-      tick.addEventListener('mouseenter', function () { clearInterval(timer); });
-      tick.addEventListener('mouseleave', play);
-      tick.addEventListener('focusin', function () { clearInterval(timer); });
-      tick.addEventListener('focusout', play);
-      document.addEventListener('visibilitychange', function () { if (document.hidden) clearInterval(timer); else play(); });
-      mark(); play();
-    }
-
-    /* stagger order for dropdown items and the mobile drawer */
-    $$('.mega, .mn-drop').forEach(function (m) {
-      $$('.mg-cat, .mg-svc, .mg-plan, .mg-tlds li, .mg-side > *, .mg-col > .mg-k, .mg-dom, .mn-drop > a', m).forEach(function (el, n) { el.style.setProperty('--i', n); });
-    });
-    $$('.mobile-nav-body > *').forEach(function (el, n) { el.style.setProperty('--i', Math.min(n, 12)); });
   }
 
   /* ============================================================
@@ -1051,7 +964,6 @@
   document.addEventListener('DOMContentLoaded', function () {
     injectShell();
     initNav();
-    initHeaderFx();
     initPromo();
     initQuote();
     initProducts();
