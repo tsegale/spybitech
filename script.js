@@ -11,7 +11,7 @@
   var EMAILJS_SERVICE = 'service_dlw3fhb';
   var EMAILJS_TEMPLATE = 'template_kgtxcv5';
   var PROMO = window.SPY_PROMO || { ends: '2026-11-30T23:59:59+02:00' };
-  var PROMO_ENDS = new Date(PROMO.ends);
+  var PROMO_ENDS = PROMO.ends ? new Date(PROMO.ends) : new Date(8.64e15);
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PRODUCTS = window.SPY_PRODUCTS || [];
@@ -258,7 +258,7 @@
       if (b) {
         e.preventDefault();
         var p = byId(b.getAttribute('data-add'));
-        if (p) addToQuote({ id: p.id, name: p.brand + ' ' + p.name, sku: onPromo(p) ? p.sku + ', ' + p.price + ' excl. VAT' : p.sku, img: p.img });
+        if (p) addToQuote({ id: p.id, name: p.brand + ' ' + p.name, sku: onPromo(p) ? p.sku + ', ' + p.price + ' ' + vatLbl(p) : p.sku, img: p.img });
         return;
       }
       var c = e.target.closest('[data-add-custom]');
@@ -339,14 +339,16 @@
      PRODUCT CARDS
      ============================================================ */
   function onPromo(p) { return !!(p && p.price && (!p.promoEnds || new Date() <= new Date(p.promoEnds))); }
+  function vatLbl(p) { return p.vat === 'incl' ? 'incl. VAT' : 'excl. VAT'; }
   function priceHtml(p, cls) {
     if (!onPromo(p)) return '';
-    return '<div class="' + (cls || 'p-price') + '"><span class="amt">' + esc(p.price) + '</span><span class="vat">excl. VAT</span>' +
-      (p.stock ? '<span class="stock">' + icon('ic-check') + esc(p.stock) + '</span>' : '') + '</div>';
+    return '<div class="' + (cls || 'p-price') + '"><span class="amt">' + esc(p.price) + '</span><span class="vat">' + vatLbl(p) + '</span>' +
+      (p.stock ? '<span class="stock">' + icon('ic-check') + esc(p.stock) + '</span>' : '') +
+      (p.offerNote ? '<span class="stock">' + icon('ic-check') + esc(p.offerNote) + '</span>' : '') + '</div>';
   }
   function askText(p) {
     return onPromo(p)
-      ? 'Hello Spybitech, I would like to order the ' + p.brand + ' ' + p.name + ' at the ' + (PROMO.name || 'promotion') + ' price of ' + p.price + ' excl. VAT.'
+      ? 'Hello Spybitech, I would like to order the ' + p.brand + ' ' + p.name + ' at the ' + (p.badge || PROMO.name || 'promotion').toLowerCase() + ' price of ' + p.price + ' ' + vatLbl(p) + '.'
       : 'Hello Spybitech, I would like a price for the ' + p.brand + ' ' + p.name + ' (' + p.sku + ').';
   }
   function imgTag(src, fit, cls, alt, zoom) {
@@ -411,7 +413,16 @@
     var cat = CATS[p.cat] || {};
     lastFocus = document.activeElement;
     $('.modal-card', m).setAttribute('data-icon', cat.icon || 'ic-server');
-    $('.modal-media', m).innerHTML = imgTag(p.img, p.fit, '', p.brand + ' ' + p.name, p.zoom);
+    $('.modal-media', m).innerHTML = imgTag(p.img, p.fit, '', p.brand + ' ' + p.name, p.zoom) +
+      (p.gallery && p.gallery.length > 1 ? '<div class="m-thumbs">' + p.gallery.map(function (g, n) {
+        return '<button class="m-thumb' + (n ? '' : ' is-active') + '" data-msrc="' + esc(g) + '" aria-label="Photo ' + (n + 1) + '"><img src="' + esc(g) + '" alt=""></button>';
+      }).join('') + '</div>' : '');
+    $$('.m-thumb', m).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.m-thumb', m).forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        $('.modal-media > img', m).src = b.getAttribute('data-msrc');
+      });
+    });
     $('.modal-body', m).innerHTML =
       '<span class="p-brand">' + esc(p.brand) + ' &middot; ' + esc(cat.label || '') + '</span>' +
       '<h3 id="pModalTitle">' + esc(p.name) + '</h3>' +
@@ -422,9 +433,9 @@
       '<div class="m-actions"><button class="btn btn-primary p-add" data-add="' + p.id + '">' + icon('ic-plus') + '<span class="lbl">Add to quote</span></button>' +
       '<a class="btn btn-outline" href="' + waLink(askText(p)) + '" target="_blank" rel="noopener">' + icon('ic-whatsapp') + (onPromo(p) ? ' Order on WhatsApp' : ' Ask on WhatsApp') + '</a></div>' +
       (onPromo(p)
-        ? '<p class="m-note">' + esc(PROMO.name || 'Promotion') + ' price, valid until ' + new Date(p.promoEnds).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' or while stock lasts.' + (p.poster ? ' <a class="text-link" href="promotions#' + p.id + '">See the deal</a>' : '') + '</p>'
+        ? '<p class="m-note">' + esc(p.badge || PROMO.name || 'Promotion') + ' price, valid ' + (p.promoEnds ? 'until ' + new Date(p.promoEnds).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' or ' : '') + 'while stock lasts.' + (p.poster ? ' <a class="text-link" href="promotions#' + p.id + '">See the deal</a>' : '') + '</p>'
         : '<p class="m-note">Pricing depends on quantity and installation. Supply only or supplied and installed by our technicians.</p>');
-    $('.modal-media img', m).classList.add('loaded');
+    $('.modal-media > img', m).classList.add('loaded');
     wireImages(m);
     renderQuote();
     m.classList.add('is-open'); m.setAttribute('aria-hidden', 'false');

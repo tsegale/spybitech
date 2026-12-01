@@ -12,7 +12,11 @@
    - kit   : optional second image, shown layered for bundles
    - price, promo, promoEnds, stock, poster : promotion pricing. The price,
      sale badge and advert only show until promoEnds, after which the
-     product falls back to "request a quote" like the rest.
+     product falls back to "request a quote" like the rest. Leave out
+     promoEnds for an offer that runs while stock lasts.
+   - vat   : 'incl' when the advertised price includes VAT (default excl.)
+   - offerNote : short extra line shown with the price, e.g. free delivery
+   - tag 'new' puts a product in the New in stock rails
    Run tools/fetch-product-images.js once to save every photo locally.
    ============================================================ */
 
@@ -26,14 +30,14 @@ window.SPY_CATEGORIES = {
   cabling:    { label: 'Cabling & Racks',     short: 'Cabling',     icon: 'ic-cable' },
   power:      { label: 'Solar & Power',       short: 'Power',       icon: 'ic-bolt' },
   computers:  { label: 'Computers & Displays', short: 'Computers',  icon: 'ic-monitor' },
+  storage:    { label: 'Servers & Storage',   short: 'Storage',     icon: 'ic-server' },
   software:   { label: 'Software & Licences', short: 'Software',    icon: 'ic-disc' }
 };
 
-/* Current promotion. Prices below are valid until this moment (Windhoek time). */
+/* Current promotion. Offers without promoEnds run while stock lasts. */
 window.SPY_PROMO = {
-  key: 'black-november',
-  name: 'Black November',
-  ends: '2026-11-30T23:59:59+02:00'
+  key: 'nvs-kit',
+  name: 'Special offer'
 };
 
 (function () {
@@ -43,12 +47,101 @@ window.SPY_PROMO = {
   var PX  = function (id) { return 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=800'; };
 
   window.SPY_PRODUCTS = [
-    /* ---------------- BLACK NOVEMBER DEALS ---------------- */
+    /* ---------------- CURRENT OFFER ---------------- */
+    {
+      id: 'hik-nks424w02h', cat: 'recorders', brand: 'Hikvision', badge: 'Special offer',
+      name: '4MP Wi-Fi NVS Kit, 2 Cameras',
+      sku: 'NKS424W02H',
+      tags: ['promo', 'kits', 'cameras', 'wireless', 'featured'],
+      img: 'assets/products/hik-nvs-kit-4mp.webp', fit: 'contain',
+      price: 'N$3,150.00', vat: 'incl', promo: 'nvs-kit', offerNote: 'Free delivery in Windhoek',
+      poster: 'assets/promos/hik-nvs-kit-4mp.webp',
+      blurb: 'A wireless CCTV kit for a home, shop or small office. The bullet and turret cameras connect to the recorder over Wi-Fi, so there is no network cable to run to each camera, and footage is saved in H.265 on a microSD card in the recorder.',
+      specs: ['2 x 4MP cameras: 1 bullet, 1 turret', '2.8 mm fixed lens for a wide view', 'Wi-Fi link from cameras to recorder', 'H.265 video compression', 'Recorder takes a microSD card up to 512 GB', 'Free delivery in Windhoek']
+    },
+
+    /* ---------------- NEW IN STOCK ---------------- */
+    {
+      id: 'hpe-dl380-gen10', cat: 'storage', brand: 'HPE', badge: 'New',
+      name: 'ProLiant DL380 Gen10 Server',
+      sku: 'DL380 Gen10, 2U rack',
+      tags: ['new', 'servers', 'storage', 'featured'],
+      img: 'assets/products/hpe-dl380-gen10.webp', fit: 'contain',
+      blurb: 'A 2U rack server for virtualisation, databases, file storage and backups. We configure the processors, memory and drives for your workload and install it in your rack.',
+      specs: ['2U rack mount', 'Dual Intel Xeon Scalable sockets', 'Hot-plug small form factor drive bays', 'Redundant hot-plug power supplies', 'iLO 5 remote management', 'Configured to order']
+    },
+    {
+      id: 'dell-1-2tb-sas', cat: 'storage', brand: 'Dell', badge: 'New',
+      name: '1.2TB 10K SAS 12Gbps 2.5" Server Drive',
+      sku: 'DP/N 0WXPCX, ST1200NM0088',
+      tags: ['new', 'storage', 'drives', 'servers'],
+      img: 'assets/products/dell-1-2tb-sas.webp', fit: 'cover',
+      gallery: ['assets/products/dell-1-2tb-sas.webp', 'assets/products/dell-1-2tb-sas-batch.webp'],
+      blurb: 'An enterprise 2.5 inch SAS drive for Dell PowerEdge servers and storage arrays, built to run around the clock.',
+      specs: ['1.2 TB capacity', '10,000 rpm', 'SAS 12 Gb/s interface', '2.5 inch small form factor', 'Dell part number 0WXPCX']
+    },
+    {
+      id: 'dell-4tb-sas', cat: 'storage', brand: 'Dell', badge: 'New',
+      name: '4TB 7.2K SAS 12Gbps 3.5" Server Drive',
+      sku: 'DP/N 05JH5X, ST4000NM0295',
+      tags: ['new', 'storage', 'drives', 'servers'],
+      img: 'assets/products/dell-4tb-sas.webp', fit: 'cover',
+      blurb: 'A high capacity 3.5 inch SAS drive for Dell servers, NAS and backup storage, rated for 24/7 use.',
+      specs: ['4 TB capacity', '7,200 rpm', 'SAS 12 Gb/s interface', '3.5 inch large form factor', 'Dell part number 05JH5X']
+    },
+    {
+      id: 'hpe-4tb-sas', cat: 'storage', brand: 'HPE', badge: 'New',
+      name: '4TB 7.2K SAS 12G 3.5" Midline Drive',
+      sku: 'MB4000JVYZQ, P/N 846523-004',
+      tags: ['new', 'storage', 'drives', 'servers'],
+      img: 'assets/products/hpe-4tb-sas.webp', fit: 'cover',
+      blurb: 'A 4 TB midline SAS drive for HPE ProLiant servers, for file shares, archives and backup volumes.',
+      specs: ['4 TB capacity', '7,200 rpm midline', 'SAS 12 Gb/s interface', '3.5 inch large form factor', 'For HPE ProLiant servers']
+    },
+    {
+      id: 'samsung-870evo-2tb', cat: 'storage', brand: 'Samsung', badge: 'New',
+      name: '870 EVO 2TB SATA SSD',
+      sku: 'MZ-77E2T0',
+      tags: ['new', 'storage', 'drives', 'computers'],
+      img: 'assets/products/samsung-870evo-2tb.webp', fit: 'cover',
+      blurb: 'A fast, dependable 2.5 inch SSD that brings an older laptop or desktop back up to speed, or adds quick storage to a server.',
+      specs: ['2 TB capacity', 'Up to 560 MB/s read, 530 MB/s write', 'SATA 6 Gb/s, 2.5 inch', 'Upgrade and data migration on request']
+    },
+    {
+      id: 'ms-office-2021-pp', cat: 'software', brand: 'Microsoft', badge: 'New',
+      name: 'Office Professional Plus 2021',
+      sku: '1 PC licence, DVD and key card',
+      tags: ['new', 'software', 'office'],
+      img: 'assets/products/ms-office-2021-pp.webp', fit: 'cover',
+      blurb: 'The Office 2021 desktop apps for one PC, with a one-time licence and no subscription. Supplied on DVD with a product key card, and we can install and activate it for you.',
+      specs: ['Licence for 1 PC', 'Word, Excel, PowerPoint and Outlook', 'Access and Publisher included', 'DVD and product key card', 'Installation and activation on request']
+    },
+    {
+      id: 'mini-pc', cat: 'computers', brand: 'Mini PC', badge: 'New',
+      name: 'Compact Desktop Computer',
+      sku: 'Specification on request',
+      tags: ['new', 'computers', 'desktops'],
+      img: 'assets/products/mini-pc-stand.webp', fit: 'contain', zoom: 0.94,
+      gallery: ['assets/products/mini-pc-stand.webp', 'assets/products/mini-pc-flat.webp'],
+      blurb: 'A small desktop for reception desks, point of sale, digital signage and everyday office work. It stands upright or lies flat and takes up very little desk space.',
+      specs: ['Small form factor case', 'Stands upright or lies flat', 'Front USB 3.0 and USB 2.0 ports', 'Front audio jacks', 'Processor, memory and storage to your needs']
+    },
+    {
+      id: 'tplink-mr100', cat: 'networking', brand: 'TP-Link', badge: 'New',
+      name: '4G LTE Wi-Fi Router',
+      sku: 'TL-MR100, N300',
+      tags: ['new', 'routers', '4g', 'connectivity'],
+      img: 'assets/products/tplink-4g-router.webp', fit: 'contain', zoom: 0.94,
+      blurb: 'Insert a SIM card and share 4G internet over Wi-Fi. Good for sites without fibre, backup internet, events and temporary offices.',
+      specs: ['Built-in 4G LTE, plug in a SIM card', '300 Mbps Wi-Fi on 2.4 GHz', 'Two detachable 4G antennas', 'LAN/WAN port for a fixed line']
+    },
+
+    /* ---------------- BLACK NOVEMBER (ENDED 30 NOV 2026) ---------------- */
     {
       id: 'bn-ideahub-s2', cat: 'computers', brand: 'Huawei', badge: 'Black November',
       name: 'IdeaHub S2 65" Interactive Display',
       sku: 'IdeaHub S2 65"',
-      tags: ['promo', 'displays', 'meeting', 'featured'],
+      tags: ['displays', 'meeting', 'featured'],
       img: 'assets/products/huawei-ideahub-s2.webp', fit: 'contain',
       price: 'N$49,990.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
       poster: 'assets/promos/bn-huawei-ideahub.webp',
@@ -59,7 +152,7 @@ window.SPY_PROMO = {
       id: 'bn-ideapad-slim3', cat: 'computers', brand: 'Lenovo', badge: 'Black November',
       name: 'IdeaPad Slim 3 15.6" Laptop',
       sku: 'Ryzen 5 5625U, 8GB, 512GB SSD',
-      tags: ['promo', 'laptops', 'computers'],
+      tags: ['laptops', 'computers'],
       img: 'assets/products/lenovo-slim3-blue.webp', fit: 'contain', zoom: 1.05,
       gallery: ['assets/products/lenovo-slim3-blue.webp', 'assets/products/lenovo-slim3-front.webp'],
       price: 'N$11,899.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
@@ -71,7 +164,7 @@ window.SPY_PROMO = {
       id: 'bn-rt-ax82u', cat: 'wifi', brand: 'ASUS', badge: 'Black November',
       name: 'RT-AX82U AX5400 Wi-Fi 6 Gaming Router',
       sku: 'RT-AX82U',
-      tags: ['promo', 'routers', 'wifi6', 'gaming'],
+      tags: ['routers', 'wifi6', 'gaming'],
       img: 'assets/products/asus-rt-ax82u.webp', fit: 'contain',
       price: 'N$2,999.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
       poster: 'assets/promos/bn-asus-router.webp',
@@ -82,7 +175,7 @@ window.SPY_PROMO = {
       id: 'bn-winserver-2025', cat: 'software', brand: 'Microsoft', badge: 'Black November',
       name: 'Windows Server 2025 Standard',
       sku: '16 Core, 64-bit, DSP DVD',
-      tags: ['promo', 'software', 'servers'],
+      tags: ['software', 'servers'],
       img: 'assets/products/win-server-2025.webp', fit: 'contain', zoom: 0.92,
       price: 'N$18,999.90', promo: 'black-november', promoEnds: '2026-11-30T23:59:59+02:00', stock: 'In stock',
       poster: 'assets/promos/bn-windows-server.webp',
