@@ -367,8 +367,7 @@ h1,h2,h3,h4{
 .m-foot-btn:nth-child(2) svg{ color:#25D366; }
 .m-foot .btn{ justify-content:center; }
 
-@media (max-width:1300px){ .hd-row{ gap:16px; } .mn-list{ gap:0; } .mn-link{ padding:0 10px; font-size:14px; } .mn-link::after{ left:10px; right:10px; } .hd-actions{ gap:8px; } }
-@media (max-width:1180px){
+@media (max-width:1240px){
   .main-nav{ display:none; }
   .hd-row{ justify-content:space-between; }
   .hamburger{ display:flex; }
@@ -2306,14 +2305,37 @@ body.nav-open .fab-wa, body.nav-open .quote-bar{ display:none; }
 .mg-plan:hover{ transform:none; }
 .hd-search{ animation:none; }
 
-@media (max-width:1300px){
-  .mn-link{ padding:0 11px; font-size:14px; }
-  .hd-cta{ padding:5px 5px 5px 15px; }
-  .brand-mark{ padding-left:20px; padding-right:20px; margin-left:-20px; }
-}
-@media (max-width:1180px){ .main-nav{ display:none; } }
+@media (max-width:1240px){ .main-nav{ display:none; } }
 @media (max-width:620px){
   .brand-mark{ height:calc(100% + 10px); padding:0 16px 10px; margin-left:-16px; border-radius:0 0 14px 14px; }
   .brand-mark::after{ bottom:4px; width:32px; margin-left:-16px; }
   .hd-tools .hd-icon{ width:36px; height:36px; }
+}
+
+/* ---------- header spacing ----------
+   The header gets its own, wider row so the logo, menu, tools and
+   call to action each keep clear space instead of squeezing together. */
+.hd-row{ max-width:1400px; gap:0; }
+.main-nav{ flex:1; min-width:0; padding:0 40px; }
+.mn-list{ gap:4px; padding:5px; }
+.mn-link{ padding:0 16px; }
+.hd-actions{ gap:14px; }
+.hd-tools{ gap:4px; }
+@media (max-width:1439px){
+  .main-nav{ padding:0 30px; }
+  .mn-link{ padding:0 14px; }
+}
+@media (max-width:1359px){
+  .main-nav{ padding:0 24px; }
+  .mn-list{ gap:2px; }
+  .mn-link{ padding:0 12px; font-size:14px; }
+  .hd-tools .hd-tel{ display:none; }
+  .hd-actions{ gap:12px; }
+}
+@media (max-width:1240px){
+  .hd-tools .hd-tel{ display:flex; }
+}
+@media (max-width:620px){
+  .hd-actions{ gap:8px; }
+  .hd-tools{ gap:2px; }
 }
