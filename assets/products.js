@@ -60,6 +60,43 @@ window.SPY_PROMO = {
       specs: ['2 x 4MP cameras: 1 bullet, 1 turret', '2.8 mm fixed lens for a wide view', 'Wi-Fi link from cameras to recorder', 'H.265 video compression', 'Recorder takes a microSD card up to 512 GB', 'Free delivery in Windhoek']
     },
 
+    /* ---------------- ON SALE (in stock, while stock lasts) ---------------- */
+    {
+      id: 'ezviz-hb8-solar', cat: 'smarthome', brand: 'EZVIZ', badge: 'Sale',
+      name: 'HB8 Pan/Tilt Camera + Solar Panel',
+      sku: 'CS-HB8, 2K+ (4MP)',
+      tags: ['promo', 'sale', 'cameras', 'wireless', 'solar'],
+      img: 'assets/products/ezviz-hb8-solar.webp', fit: 'contain', zoom: 0.92,
+      price: 'N$2,699.90', stock: 'In stock', promo: 'sale',
+      poster: 'assets/promos/ezviz-hb8-solar-sale.webp',
+      blurb: 'A battery-powered pan and tilt Wi-Fi camera that charges from its own solar panel, so it can go almost anywhere outside with no cables to run. It turns to follow people as they move and sends alerts to your phone through the EZVIZ app.',
+      specs: ['2K+ (4MP) resolution', 'Pan 340 degrees, tilt 65 degrees', 'AI human detection with auto-tracking', 'Colour night vision', '10,400 mAh battery, charged by the solar panel', 'Built-in 32 GB storage']
+    },
+    {
+      id: 'tplink-mc200cm', cat: 'cabling', brand: 'TP-Link', badge: 'Sale',
+      name: 'Gigabit Multi-Mode Media Converter',
+      sku: 'MC200CM',
+      tags: ['promo', 'sale', 'fibre', 'networking'],
+      img: TP + 'upload/image-line/MC200CM_UN_5.20_overview_01_large_20250828070328g.jpg', fit: 'contain',
+      gallery: [TP + 'upload/image-line/MC200CM_UN_5.20_overview_01_large_20250828070328g.jpg', TP + 'upload/image-line/MC200CM_UN_5.20_overview_02_large_20250828070343f.jpg'],
+      price: 'N$799.90', stock: 'In stock', promo: 'sale',
+      poster: 'assets/promos/tplink-mc200cm-sale.webp',
+      blurb: 'Connects a copper Ethernet network to multi-mode fibre at gigabit speed, for linking buildings, floors or a server room over fibre. Plug and play, with no setup needed.',
+      specs: ['1 x Gigabit RJ45 port', 'Duplex SC multi-mode fibre port', '1000BASE-SX, 850 nm', 'Up to 550 m over 50/125 micron fibre', 'Plug and play']
+    },
+    {
+      id: 'tplink-wn881nd', cat: 'wifi', brand: 'TP-Link', badge: 'Sale',
+      name: '300Mbps Wireless N PCIe Adapter',
+      sku: 'TL-WN881ND',
+      tags: ['promo', 'sale', 'adapters', 'computers'],
+      img: TP + 'TL-WN881ND_UN_2.0_01_large_1507530821899a.jpg', fit: 'contain',
+      gallery: [TP + 'TL-WN881ND_UN_2.0_01_large_1507530821899a.jpg', TP + 'TL-WN881ND_UN_2.0_02_large_1507531083072g.jpg'],
+      price: 'N$289.90', stock: 'In stock', promo: 'sale',
+      poster: 'assets/promos/tplink-wn881nd-sale.webp',
+      blurb: 'Adds Wi-Fi to a desktop PC through a spare PCI Express slot, with two detachable antennas for a stronger, steadier signal.',
+      specs: ['Up to 300 Mbps Wi-Fi (802.11n)', 'PCI Express x1 interface', '2 detachable 2 dBi antennas', 'WPA and WPA2 encryption, WPS button']
+    },
+
     /* ---------------- NEW IN STOCK ---------------- */
     {
       id: 'hpe-dl380-gen10', cat: 'storage', brand: 'HPE', badge: 'New',
