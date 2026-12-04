@@ -99,6 +99,42 @@ window.SPY_PROMO = {
 
     /* ---------------- NEW IN STOCK ---------------- */
     {
+      id: 'dell-r470', cat: 'storage', brand: 'Dell', badge: 'New',
+      name: 'PowerEdge R470 1U Rack Server',
+      sku: '8 x 2.5", Xeon 16-core, 32GB, 1 x 480GB',
+      tags: ['new', 'servers', 'storage', 'featured'],
+      img: 'assets/products/dell-r470.webp', fit: 'contain',
+      blurb: 'A compact 1U rack server for virtualisation, file storage, databases and business applications. It ships with a 16-core Intel Xeon processor, 32GB of memory and a 480GB drive, with room for eight 2.5 inch drives as you grow. We configure it and install it in your rack.',
+      specs: ['1U rack mount', 'Intel Xeon 16-core processor', '32GB memory', '1 x 480GB drive installed', '8 x 2.5 inch drive bays', 'iDRAC remote management']
+    },
+    {
+      id: 'hp-proone-440-g9', cat: 'computers', brand: 'HP', badge: 'New',
+      name: 'ProOne 440 G9 24" All-in-One PC',
+      sku: 'Core i7, 16GB, 1TB, Windows 11 Pro',
+      tags: ['new', 'computers', 'desktops', 'all-in-one'],
+      img: 'assets/products/hp-proone-440-g9.webp', fit: 'contain',
+      blurb: 'A business all-in-one with the computer built into a 24 inch screen, so a desk needs only one power cable. Fast enough for everyday office work, accounting and video calls, with a pop-up webcam for privacy.',
+      specs: ['24 inch Full HD display', 'Intel Core i7 processor', '16GB memory', '1TB storage', 'Windows 11 Pro', 'Pop-up webcam, keyboard and mouse']
+    },
+    {
+      id: 'lenovo-slim3-r7', cat: 'computers', brand: 'Lenovo', badge: 'New',
+      name: 'IdeaPad Slim 3 15.6" FHD Laptop',
+      sku: 'Ryzen 7 5825U, 16GB, 512GB, Win 11 Home',
+      tags: ['new', 'laptops', 'computers'],
+      img: 'assets/products/lenovo-slim3-r7-grey.webp', fit: 'contain',
+      blurb: 'A slim, light 15.6 inch laptop with a Ryzen 7 processor and 16GB of memory, so it stays quick with lots of browser tabs and apps open. Good for students, home offices and staff who work on the move.',
+      specs: ['15.6 inch Full HD display', 'AMD Ryzen 7 5825U processor', '16GB memory', '512GB SSD', 'Windows 11 Home']
+    },
+    {
+      id: 'ms-365-family', cat: 'software', brand: 'Microsoft', badge: 'New',
+      name: 'Microsoft 365 Family Subscription',
+      sku: 'ESD product key, digital delivery',
+      tags: ['new', 'software', 'office'],
+      img: 'assets/products/ms-365-family.webp', fit: 'contain',
+      blurb: 'Word, Excel, PowerPoint and Outlook for the whole household, with OneDrive cloud storage for each person. Delivered as a digital product key, so there is no box to wait for, and we can set it up for you.',
+      specs: ['For up to 6 people', 'Works on PC, Mac, tablet and phone', 'Word, Excel, PowerPoint and Outlook', '1TB OneDrive storage per person', 'Digital product key (ESD)']
+    },
+    {
       id: 'hpe-dl380-gen10', cat: 'storage', brand: 'HPE', badge: 'New',
       name: 'ProLiant DL380 Gen10 Server',
       sku: 'DL380 Gen10, 2U rack',
